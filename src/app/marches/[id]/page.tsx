@@ -21,6 +21,7 @@ import { OngletAvenants } from "@/components/onglets/Avenants";
 import { OngletReception } from "@/components/onglets/Reception";
 import { OngletIntervenants } from "@/components/onglets/Intervenants";
 import { OngletPhysique } from "@/components/onglets/Physique";
+import { OngletPlanning } from "@/components/onglets/Planning";
 import { OngletPv } from "@/components/onglets/Pv";
 import { BadgeStatut, Erreur } from "@/components/ui";
 import { formatMontant, montantMarche } from "@/lib/calculs";
@@ -32,6 +33,7 @@ const ONGLETS = [
   { id: "apercu", label: "Aperçu" },
   { id: "intervenants", label: "Intervenants" },
   { id: "delais", label: "Délais et OS" },
+  { id: "planning", label: "Planning" },
   { id: "pv", label: "PV de réunion" },
   { id: "attachements", label: "Attachements" },
   { id: "documents", label: "Documents à fournir" },
@@ -140,6 +142,7 @@ function FicheMarche() {
             {onglet === "apercu" && <OngletApercu {...props} />}
             {onglet === "intervenants" && <OngletIntervenants {...props} />}
             {onglet === "delais" && <OngletDelais {...props} />}
+            {onglet === "planning" && <OngletPlanning {...props} />}
             {onglet === "pv" && <OngletPv {...props} />}
             {onglet === "attachements" && <OngletAttachements {...props} />}
             {onglet === "documents" && <OngletDocuments {...props} />}

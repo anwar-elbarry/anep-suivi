@@ -15,6 +15,7 @@ import type {
   Marche,
   OrdreService,
   PieceJointe,
+  PlanningTache,
   PvReunion,
 } from "./types";
 
@@ -27,7 +28,7 @@ function verifier<T>(res: { data: T | null; error: { message: string; code?: str
 
 export async function chargerDossier(id: string): Promise<DossierMarche | null> {
   const sb = supabaseNavigateur();
-  const [m, i, o, p, b, a, d, dc, g, av, res, act, pj] = await Promise.all([
+  const [m, i, o, p, b, a, d, dc, g, av, res, act, pj, pl] = await Promise.all([
     sb.from("marches").select("*").eq("id", id).maybeSingle(),
     sb.from("intervenants").select("*").eq("marche_id", id).order("created_at"),
     sb.from("ordres_service").select("*").eq("marche_id", id).order("date_emission", { nullsFirst: false }),
@@ -46,6 +47,7 @@ export async function chargerDossier(id: string): Promise<DossierMarche | null> 
     sb.from("reserves").select("*").eq("marche_id", id).order("created_at"),
     sb.from("activites").select("*").eq("marche_id", id).order("created_at", { ascending: false }).limit(15),
     sb.from("pieces_jointes").select("*").eq("marche_id", id).order("created_at"),
+    sb.from("planning_taches").select("*").eq("marche_id", id).order("ordre"),
   ]);
   const marche = verifier(m) as Marche | null;
   if (!marche) return null;
@@ -66,6 +68,8 @@ export async function chargerDossier(id: string): Promise<DossierMarche | null> 
     // Table absente (migration non appliquée) : la fiche reste utilisable, sans pièces jointes.
     pieces: pj.error ? [] : ((pj.data ?? []) as PieceJointe[]),
     piecesDisponibles: !pj.error,
+    planning: pl.error ? [] : ((pl.data ?? []) as PlanningTache[]),
+    planningDisponible: !pl.error,
   };
 }
 
@@ -119,7 +123,8 @@ type Table =
   | "garanties"
   | "avenants"
   | "reserves"
-  | "pieces_jointes";
+  | "pieces_jointes"
+  | "planning_taches";
 
 export async function inserer<T extends object>(table: Table, valeurs: T | T[]) {
   const res = await supabaseNavigateur().from(table).insert(valeurs).select();

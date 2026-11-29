@@ -18,6 +18,9 @@ attachements, documents à fournir, BPDE, état physique, décomptes, révision 
 3. Dans Supabase > Authentication > URL Configuration, ajoutez aux « Redirect URLs » `http://localhost:3000/auth/callback` et
    `http://localhost:3000/auth/recuperation` (et les mêmes adresses pour l'URL de production, ou `https://votre-site/auth/**`).
    La première sert à la confirmation de l'adresse e-mail, la seconde au lien « Mot de passe oublié ».
+   Le dernier fichier, `…_droits_api.sql`, accorde à l'application l'accès aux tables : Supabase ne le fait plus automatiquement
+   (projets créés depuis le 30 mai 2026, tous les projets depuis le 30 octobre 2026). Sans lui, l'application affiche
+   « permission denied for table … ». Il peut être relancé sans risque.
 4. Copiez `.env.example` en `.env.local` et renseignez les clés.
 5. Lancez :
 
@@ -147,6 +150,28 @@ Menu **Exporter** de la fiche marché :
 
 Chaque document imprimé porte la mention « document de travail, ne vaut pas décompte officiel ».
 
+## Planning des travaux
+
+Onglet **Planning** : à partir du bordereau des prix du marché (importable sur place : Excel, CSV, PDF ou scan), d'une date de
+commencement, d'une date de fin et des jours travaillés (du lundi au samedi par défaut), « Générer le planning détaillé » produit
+une tâche par prestation.
+
+| Étape | Règle |
+|---|---|
+| Classement | Chaque prestation est rattachée à un lot d'exécution d'après les mots-clés de sa désignation (le mot-clé placé le plus tôt l'emporte ; un mot générique comme « béton armé » ne compte qu'à défaut). Les prestations non reconnues sont classées par l'IA si elle est activée (une requête), sinon dans « Divers » |
+| Enchaînement | Installation → démolition → terrassements → fondations → structure → maçonnerie → étanchéité ; plomberie, électricité et climatisation engagées pendant la maçonnerie et prolongées jusqu'aux peintures (appareillages) → enduits et chapes → revêtements, faux plafonds, menuiseries → peinture → nettoyage et réception. Les lots se recouvrent |
+| Durées | Durée d'un lot = part indicative du lot, corrigée par son poids financier ; dans un lot, tâches successives au prorata de leur montant, avec recouvrement. Sans prix, parts égales |
+| Calage | L'ensemble est mis à l'échelle pour tenir exactement entre les deux dates, en jours ouvrés |
+
+Le diagramme de Gantt (échelle jours / semaines / mois, lots repliables, info-bulle, jalons de début et de fin, repère du jour) est
+coloré par famille de lots (7 teintes) ; le tableau permet de modifier lot, désignation, dates, durée et avancement, le diagramme
+suivant aussitôt. Modifier le début ou la durée déplace la fin ; modifier la fin recalcule la durée ; les autres tâches ne sont pas
+décalées. Exports : PDF paysage (impression), Excel et CSV.
+
+Limites : le planning est une proposition à ajuster. Il ne tient compte ni des effectifs, ni des cadences, ni des jours fériés, ni
+des intempéries, ni des délais d'approvisionnement, et ne vaut pas planning contractuel. Le moteur est dans `src/lib/planning.ts`
+(lots, mots-clés, enchaînements : modifiables), le diagramme dans `src/components/planning/Gantt.tsx`.
+
 ## Documents scannés
 
 Sous **chaque onglet** de la fiche marché, « Scanner un document » lit un document de l'onglet (photo ou PDF : courrier, PV,
@@ -229,6 +254,8 @@ mémorisée pour le modèle. La page affiche aussi l'e-mail du compte, le fourni
 
 Les données sont dans Supabase et accessibles depuis n'importe quel poste après connexion. Le bouton **Sauvegarde**
 exporte toutes les données en JSON ; **Restaurer** les réimporte (les lignes de même identifiant sont remplacées).
+Restaurée sur un autre compte ou un autre projet Supabase, une sauvegarde reprend toutes les données ; les modèles de documents et
+les fichiers déposés n'y figurent pas (seule leur référence est sauvegardée) : ils sont à redéposer.
 Les documents scannés ne sont pas stockés : seules leurs données le sont. Les fichiers déposés avant ce choix (ou avec
 `NEXT_PUBLIC_CONSERVER_FICHIERS=1`) restent dans le bucket privé `scans`, ouverts par lien signé valable 5 minutes.
 

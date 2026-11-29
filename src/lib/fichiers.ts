@@ -75,6 +75,10 @@ export function messageStockage(message: string): string {
 
 /** Traduit les erreurs de base de données dues à un schéma non à jour. */
 export function messageBase(erreur: { message: string; code?: string }): string {
+  // Droits d'accès absents sur la table (à distinguer d'un refus de la sécurité par ligne, de même code 42501).
+  if (/permission denied for (table|schema|relation)/i.test(erreur.message)) {
+    return `Accès à la base refusé : les droits de l'application sur les tables ne sont pas accordés. Exécutez supabase/migrations/20261201000000_droits_api.sql dans l'éditeur SQL de Supabase (voir README). Détail : ${erreur.message}`;
+  }
   if (["PGRST204", "PGRST205", "42P01", "42703"].includes(erreur.code ?? "") || /schema cache/i.test(erreur.message)) {
     return `Base de données à mettre à jour : appliquez les derniers fichiers de supabase/migrations/ (voir README). Détail : ${erreur.message}`;
   }

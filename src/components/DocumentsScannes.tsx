@@ -15,6 +15,7 @@ const EXEMPLES: Record<string, string> = {
   apercu: "marché signé, notification, pièces générales du dossier",
   intervenants: "agréments, attestations, pouvoirs",
   delais: "courriers, mises en demeure, demandes de prolongation",
+  planning: "planning de l'entreprise, plannings recalés, notes de phasage",
   pv: "feuilles de présence, annexes des PV",
   attachements: "métrés, croquis cotés, attachements contradictoires",
   documents: "bordereaux de transmission, visas, avis du bureau de contrôle",

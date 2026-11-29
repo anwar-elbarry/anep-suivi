@@ -63,8 +63,11 @@ export function EnTete() {
     if (!confirm("Restaurer cette sauvegarde ? Les lignes de même identifiant seront remplacées.")) return;
     setOccupe(true);
     try {
-      const n = await restaurer(JSON.parse(await f.text()));
-      alert(`${n} ligne(s) restaurée(s).`);
+      const { total, ecartees } = await restaurer(JSON.parse(await f.text()));
+      alert(
+        `${total} ligne(s) restaurée(s).` +
+          (ecartees ? `\n${ecartees} ligne(s) non reprise(s) : modèles ou fichiers déposés sous un autre compte, absents du stockage de celui-ci.` : ""),
+      );
       window.location.reload();
     } catch (e) {
       alert(`Restauration impossible : ${e instanceof Error ? e.message : e}`);
