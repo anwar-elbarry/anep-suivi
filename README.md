@@ -150,6 +150,28 @@ Menu **Exporter** de la fiche marché :
 
 Chaque document imprimé porte la mention « document de travail, ne vaut pas décompte officiel ».
 
+## Planning des travaux
+
+Onglet **Planning** : à partir du bordereau des prix du marché (importable sur place : Excel, CSV, PDF ou scan), d'une date de
+commencement, d'une date de fin et des jours travaillés (du lundi au samedi par défaut), « Générer le planning détaillé » produit
+une tâche par prestation.
+
+| Étape | Règle |
+|---|---|
+| Classement | Chaque prestation est rattachée à un lot d'exécution d'après les mots-clés de sa désignation (le mot-clé placé le plus tôt l'emporte ; un mot générique comme « béton armé » ne compte qu'à défaut). Les prestations non reconnues sont classées par l'IA si elle est activée (une requête), sinon dans « Divers » |
+| Enchaînement | Installation → démolition → terrassements → fondations → structure → maçonnerie → étanchéité ; plomberie, électricité et climatisation engagées pendant la maçonnerie et prolongées jusqu'aux peintures (appareillages) → enduits et chapes → revêtements, faux plafonds, menuiseries → peinture → nettoyage et réception. Les lots se recouvrent |
+| Durées | Durée d'un lot = part indicative du lot, corrigée par son poids financier ; dans un lot, tâches successives au prorata de leur montant, avec recouvrement. Sans prix, parts égales |
+| Calage | L'ensemble est mis à l'échelle pour tenir exactement entre les deux dates, en jours ouvrés |
+
+Le diagramme de Gantt (échelle jours / semaines / mois, lots repliables, info-bulle, jalons de début et de fin, repère du jour) est
+coloré par famille de lots (7 teintes) ; le tableau permet de modifier lot, désignation, dates, durée et avancement, le diagramme
+suivant aussitôt. Modifier le début ou la durée déplace la fin ; modifier la fin recalcule la durée ; les autres tâches ne sont pas
+décalées. Exports : PDF paysage (impression), Excel et CSV.
+
+Limites : le planning est une proposition à ajuster. Il ne tient compte ni des effectifs, ni des cadences, ni des jours fériés, ni
+des intempéries, ni des délais d'approvisionnement, et ne vaut pas planning contractuel. Le moteur est dans `src/lib/planning.ts`
+(lots, mots-clés, enchaînements : modifiables), le diagramme dans `src/components/planning/Gantt.tsx`.
+
 ## Documents scannés
 
 Sous **chaque onglet** de la fiche marché, « Scanner un document » lit un document de l'onglet (photo ou PDF : courrier, PV,

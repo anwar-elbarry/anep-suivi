@@ -147,6 +147,19 @@ export const SchemaBpdeIA = z.object({
 export type BpdeIA = z.infer<typeof SchemaBpdeIA>;
 
 // ---------------------------------------------------------------------------
+// Planning des travaux : lot d'exécution des prestations non reconnues par mots-clés
+// ---------------------------------------------------------------------------
+
+export const SchemaLotsIA = z.object({
+  classes: z.array(
+    z.object({
+      i: z.number().describe("Indice de la prestation, tel que donné dans la liste"),
+      lot: z.string().describe("Clé du lot d'exécution, prise dans la liste des lots"),
+    }),
+  ),
+});
+
+// ---------------------------------------------------------------------------
 // Formulaire rempli à partir d'un document scanné ; document conservé sous forme de données
 // ---------------------------------------------------------------------------
 

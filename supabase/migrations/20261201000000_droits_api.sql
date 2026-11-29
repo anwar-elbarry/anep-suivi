@@ -12,11 +12,11 @@ declare t text;
 begin
   foreach t in array array[
     'marches', 'intervenants', 'ordres_service', 'pv_reunions', 'bpde_lignes', 'attachements', 'attachement_lignes',
-    'documents', 'decomptes', 'activites', 'garanties', 'avenants', 'reserves', 'modeles', 'pieces_jointes'
+    'documents', 'decomptes', 'activites', 'garanties', 'avenants', 'reserves', 'modeles', 'pieces_jointes', 'planning_taches'
   ] loop
     if to_regclass('public.' || t) is not null then
       execute format('grant select, insert, update, delete on public.%I to authenticated', t);
-    else
+    elsif t <> 'planning_taches' then -- créée par une migration ultérieure, qui accorde elle-même ses droits
       raise notice 'Table public.% absente : appliquez d''abord les migrations précédentes, puis relancez ce script.', t;
     end if;
   end loop;

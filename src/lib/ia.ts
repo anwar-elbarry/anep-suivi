@@ -9,6 +9,7 @@ import {
   SchemaBpdeIA,
   SchemaDocumentIA,
   SchemaFormulaireIA,
+  SchemaLotsIA,
   SchemaModeleIA,
   SchemaParametresIA,
   SchemaPropositions,
@@ -20,6 +21,7 @@ import {
 } from "./schemasIA";
 import type { ChampScan } from "./scanValeurs";
 import { promptInterne, type DemandeModele } from "./modeles/prompt";
+import { CLES_LOTS, LOTS } from "./planning";
 
 export { ErreurIA };
 export type { ContenuSource };
@@ -183,4 +185,22 @@ aucune référence juridique et tu restes sobre : le document doit pouvoir être
 
 export async function concevoirModele(d: DemandeModele): Promise<ModeleIA> {
   return appelerModele(null, SYSTEME_MODELE, promptInterne(d), SchemaModeleIA, "medium");
+}
+
+// ---------------------------------------------------------------------------
+// Planning des travaux : lot d'exécution d'une prestation
+// ---------------------------------------------------------------------------
+
+const SYSTEME_LOTS = `Tu classes des prestations d'un bordereau des prix de marché public de travaux de bâtiment dans le lot
+d'exécution auquel elles appartiennent, pour établir un planning de chantier. Règles :
+- Réponds pour chaque prestation par la clé d'un lot de la liste fournie, exactement telle qu'elle est écrite.
+- Choisis le lot pendant lequel la prestation est réalisée sur le chantier (une fourniture suit le lot de sa pose).
+- Si la désignation ne permet vraiment pas de trancher, réponds « divers ». N'invente pas de lot.`;
+
+export async function classerLots(contexte: string, lignes: { i: number; designation: string }[]): Promise<{ i: number; lot: string }[]> {
+  const lots = CLES_LOTS.map((c) => `- ${c} : ${LOTS[c].libelle}`).join("\n");
+  const liste = lignes.map((l) => `${l.i} | ${l.designation.replace(/\s+/g, " ").trim()}`).join("\n");
+  const sortie = await appelerModele(null, SYSTEME_LOTS, `${contexte}\nLots (clé : libellé) :\n${lots}\n\nPrestations à classer (indice | désignation) :\n${liste}`, SchemaLotsIA, "medium");
+  const indices = new Set(lignes.map((l) => l.i));
+  return sortie.classes.filter((c) => indices.has(c.i) && c.lot in LOTS);
 }

@@ -10,6 +10,7 @@ const IMPRESSIONS = [
   { doc: "fiche", label: "Fiche de synthèse" },
   { doc: "documents", label: "Documents à fournir" },
   { doc: "reserves", label: "Liste des réserves" },
+  { doc: "planning", label: "Planning des travaux (paysage)" },
 ];
 
 export function MenuExport({ dossier }: { dossier: DossierMarche }) {

@@ -73,6 +73,10 @@ export interface Marche {
   date_reception_definitive: string | null;
   created_at: string;
   updated_at: string;
+  /** Planning des travaux : dates et jours travaillés (0 = dimanche … 6 = samedi). Absents avant la migration « planning ». */
+  planning_debut?: string | null;
+  planning_fin?: string | null;
+  planning_jours?: number[] | null;
   /** Calculé au chargement (non stocké) : somme des variations de montant des avenants. */
   montant_avenants?: number;
   /** Calculé au chargement (non stocké) : somme des jours accordés par avenant. */
@@ -268,10 +272,33 @@ export interface DossierMarche {
   avenants: Avenant[];
   reserves: Reserve[];
   activites: Activite[];
+  /** Tâches du planning des travaux. */
+  planning: PlanningTache[];
+  /** Faux tant que la table « planning_taches » n'existe pas (migration non appliquée). */
+  planningDisponible: boolean;
   /** Documents scannés (et fichiers déposés), tous onglets confondus. */
   pieces: PieceJointe[];
   /** Faux tant que la table « pieces_jointes » n'existe pas (migration non appliquée). */
   piecesDisponibles: boolean;
+}
+
+/** Tâche du planning des travaux. */
+export interface PlanningTache {
+  id: string;
+  marche_id: string;
+  ordre: number;
+  lot: string;
+  numero: string;
+  designation: string;
+  date_debut: string;
+  date_fin: string;
+  /** En jours ouvrés. */
+  duree_jours: number;
+  /** De 0 à 100. */
+  avancement: number;
+  /** Numéros d'ordre des tâches à engager avant. */
+  dependances: number[];
+  bpde_ligne_id: string | null;
 }
 
 /**

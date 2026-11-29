@@ -5,7 +5,9 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { aujourdhuiUtc, documentEnRetard, formatDate, formatMontant, formatPct, formatQte, montantMarche, reserveEnRetard } from "@/lib/calculs";
 import logoAnep from "@/assets/logo-anep.png";
+import { Gantt } from "@/components/planning/Gantt";
 import { chargerDossier } from "@/lib/donnees";
+import { avancementPlanning, JOURS_PAR_DEFAUT, joursOuvresEntre, libelleLot, NOMS_JOURS, statutTache, trierTaches } from "@/lib/planning";
 import { projetCourant } from "@/lib/synthese";
 import type { DossierMarche } from "@/lib/types";
 
@@ -15,6 +17,7 @@ const TITRES: Record<string, string> = {
   fiche: "Fiche de synthèse du marché",
   documents: "Liste des documents à fournir",
   reserves: "Liste des réserves",
+  planning: "Planning des travaux",
 };
 
 export default function PageImpression() {
@@ -51,7 +54,9 @@ function Impression() {
   const auj = aujourdhuiUtc();
 
   return (
-    <div className="impression mx-auto max-w-[210mm] bg-white p-8 text-[11px] leading-snug text-slate-900 print:p-0">
+    <div className={`impression mx-auto bg-white p-8 text-[11px] leading-snug text-slate-900 print:p-0 ${doc === "planning" ? "max-w-[297mm]" : "max-w-[210mm]"}`}>
+      {/* Le planning s'imprime en paysage. */}
+      {doc === "planning" && <style>{"@media print { @page { size: A4 landscape; margin: 10mm; } }"}</style>}
       <div className="no-print mb-6 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
         <span>Utilisez « Enregistrer au format PDF » dans la fenêtre d&apos;impression.</span>
         <button className="btn-primaire" onClick={() => window.print()}>
@@ -84,10 +89,12 @@ function Impression() {
       {doc === "fiche" && <Fiche dossier={dossier} c={c} />}
       {doc === "documents" && <Documents dossier={dossier} />}
       {doc === "reserves" && <Reserves dossier={dossier} />}
+      {doc === "planning" && <Planning dossier={dossier} />}
 
       <footer className="mt-6 border-t border-slate-300 pt-2 text-[10px] text-slate-600">
-        Document de travail établi à partir des données saisies dans l&apos;outil de suivi. Il ne vaut ni décompte officiel ni acceptation des
-        quantités ; il doit être vérifié au regard des pièces du marché (CPS, BPDE, attachements contradictoires) avant tout usage contractuel.
+        {doc === "planning"
+          ? "Planning prévisionnel établi à partir du bordereau des prix et des dates saisies dans l'outil de suivi. Document de travail : il ne vaut pas planning contractuel et doit être rapproché du planning d'exécution du titulaire."
+          : "Document de travail établi à partir des données saisies dans l'outil de suivi. Il ne vaut ni décompte officiel ni acceptation des quantités ; il doit être vérifié au regard des pièces du marché (CPS, BPDE, attachements contradictoires) avant tout usage contractuel."}
       </footer>
     </div>
   );
@@ -393,6 +400,46 @@ function Reserves({ dossier }: { dossier: DossierMarche }) {
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+function Planning({ dossier }: { dossier: DossierMarche }) {
+  const auj = aujourdhuiUtc();
+  const m = dossier.marche;
+  const taches = trierTaches(dossier.planning);
+  const jours = m.planning_jours?.length ? m.planning_jours : JOURS_PAR_DEFAUT;
+  if (!taches.length) return <p>Aucun planning n&apos;a été généré pour ce marché.</p>;
+  const debut = m.planning_debut ?? taches.reduce((a, t) => (t.date_debut < a ? t.date_debut : a), taches[0].date_debut);
+  const fin = m.planning_fin ?? taches.reduce((a, t) => (t.date_fin > a ? t.date_fin : a), taches[0].date_fin);
+  return (
+    <>
+      <p className="mb-3">
+        <strong>
+          Du {formatDate(debut)} au {formatDate(fin)}
+        </strong>{" "}
+        — {joursOuvresEntre(debut, fin, jours).length} jours ouvrés ({jours.map((j) => NOMS_JOURS[j]).join(", ")}) · {taches.length} tâches · avancement{" "}
+        {avancementPlanning(taches).toFixed(0)} %
+      </p>
+      <Gantt taches={taches} debut={debut} fin={fin} jours={jours} largeurFixe={1040} />
+      <h2 className="mb-2 mt-5 text-sm font-bold" style={{ breakBefore: "page" }}>
+        Tableau détaillé
+      </h2>
+      <Tableau entetes={["N°", "Lot", "N° prix", "Désignation de la prestation", "Début", "Fin", "Durée (j ouvrés)", "Avancement", "Statut"]} droite={[6, 7]}>
+        {taches.map((t) => (
+          <tr key={t.id}>
+            <td>{t.ordre}</td>
+            <td>{libelleLot(t.lot)}</td>
+            <td>{t.numero}</td>
+            <td>{t.designation}</td>
+            <td className="whitespace-nowrap">{formatDate(t.date_debut)}</td>
+            <td className="whitespace-nowrap">{formatDate(t.date_fin)}</td>
+            <td className="text-right">{t.duree_jours}</td>
+            <td className="text-right">{Number(t.avancement) || 0} %</td>
+            <td>{statutTache(t, auj)}</td>
+          </tr>
+        ))}
+      </Tableau>
     </>
   );
 }

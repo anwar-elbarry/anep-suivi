@@ -2,7 +2,7 @@
 import { messageBase } from "./fichiers";
 import { supabaseNavigateur } from "./supabase/client";
 
-const TABLES = ["marches", "avenants", "reserves", "intervenants", "ordres_service", "pv_reunions", "bpde_lignes", "attachements", "attachement_lignes", "documents", "decomptes", "garanties", "modeles", "pieces_jointes"] as const;
+const TABLES = ["marches", "avenants", "reserves", "intervenants", "ordres_service", "pv_reunions", "bpde_lignes", "attachements", "attachement_lignes", "documents", "decomptes", "garanties", "modeles", "pieces_jointes", "planning_taches"] as const;
 
 /** Exporte toutes les données de l'utilisateur au format JSON. */
 export async function exporterTout() {
