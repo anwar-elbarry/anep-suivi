@@ -27,6 +27,8 @@ describe("fichiers déposés", () => {
     expect(messageStockage("autre")).toBe("autre");
     expect(messageBase({ code: "PGRST204", message: "Could not find the 'scan_path' column of 'ordres_service' in the schema cache" })).toContain("supabase/migrations");
     expect(messageBase({ code: "23505", message: "duplicate key" })).toBe("duplicate key");
+    expect(messageBase({ code: "42501", message: "permission denied for table marches" })).toContain("20261201000000_droits_api.sql");
+    expect(messageBase({ code: "42501", message: 'new row violates row-level security policy for table "marches"' })).not.toContain("droits_api");
   });
 });
 

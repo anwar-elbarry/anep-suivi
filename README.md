@@ -18,6 +18,9 @@ attachements, documents à fournir, BPDE, état physique, décomptes, révision 
 3. Dans Supabase > Authentication > URL Configuration, ajoutez aux « Redirect URLs » `http://localhost:3000/auth/callback` et
    `http://localhost:3000/auth/recuperation` (et les mêmes adresses pour l'URL de production, ou `https://votre-site/auth/**`).
    La première sert à la confirmation de l'adresse e-mail, la seconde au lien « Mot de passe oublié ».
+   Le dernier fichier, `…_droits_api.sql`, accorde à l'application l'accès aux tables : Supabase ne le fait plus automatiquement
+   (projets créés depuis le 30 mai 2026, tous les projets depuis le 30 octobre 2026). Sans lui, l'application affiche
+   « permission denied for table … ». Il peut être relancé sans risque.
 4. Copiez `.env.example` en `.env.local` et renseignez les clés.
 5. Lancez :
 
@@ -229,6 +232,8 @@ mémorisée pour le modèle. La page affiche aussi l'e-mail du compte, le fourni
 
 Les données sont dans Supabase et accessibles depuis n'importe quel poste après connexion. Le bouton **Sauvegarde**
 exporte toutes les données en JSON ; **Restaurer** les réimporte (les lignes de même identifiant sont remplacées).
+Restaurée sur un autre compte ou un autre projet Supabase, une sauvegarde reprend toutes les données ; les modèles de documents et
+les fichiers déposés n'y figurent pas (seule leur référence est sauvegardée) : ils sont à redéposer.
 Les documents scannés ne sont pas stockés : seules leurs données le sont. Les fichiers déposés avant ce choix (ou avec
 `NEXT_PUBLIC_CONSERVER_FICHIERS=1`) restent dans le bucket privé `scans`, ouverts par lien signé valable 5 minutes.
 
